@@ -1,0 +1,12 @@
+{
+  "domain": "simple_kiosk",
+  "name": "Simple Kiosk",
+  "codeowners": ["@Lean724"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "websocket_api"],
+  "documentation": "https://github.com/Lean724/simple-kiosk",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Lean724/simple-kiosk/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

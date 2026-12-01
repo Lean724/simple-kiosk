@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Crear perfil de Simple Kiosk",
+        "description": "Configura qué dashboards y usuarios entrarán en modo 100 % pantalla completa. Cada perfil crea una entidad switch para activar o desactivar el modo kiosk en tiempo real.",
+        "data": {
+          "name": "Nombre del perfil",
+          "apply_to_all_dashboards": "Aplicar a todos los dashboards",
+          "dashboards": "Dashboards objetivo",
+          "exclude_admins": "Nunca ocultar barras para administradores",
+          "target_users": "Usuarios objetivo (dejar vacío para todos los usuarios permitidos)",
+          "hide_header": "Ocultar barra superior (header)",
+          "hide_sidebar": "Ocultar barra lateral izquierda (sidebar)",
+          "remove_padding": "Modo borde a borde (eliminar márgenes exteriores del dashboard)",
+          "hide_notifications": "Ocultar notificaciones emergentes (toasts)",
+          "browser_fullscreen": "Solicitar pantalla completa del navegador al primer toque",
+          "wake_lock": "Mantener pantalla encendida (Screen Wake Lock API)"
+        }
+      }
+    },
+    "error": {
+      "no_dashboards_selected": "Selecciona al menos un dashboard o activa 'Aplicar a todos los dashboards'."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Editar perfil de Simple Kiosk",
+        "description": "Los cambios se aplican inmediatamente en todos los wallpanels conectados sin recargar la página.",
+        "data": {
+          "apply_to_all_dashboards": "Aplicar a todos los dashboards",
+          "dashboards": "Dashboards objetivo",
+          "exclude_admins": "Nunca ocultar barras para administradores",
+          "target_users": "Usuarios objetivo (dejar vacío para todos los usuarios permitidos)",
+          "hide_header": "Ocultar barra superior (header)",
+          "hide_sidebar": "Ocultar barra lateral izquierda (sidebar)",
+          "remove_padding": "Modo borde a borde (eliminar márgenes exteriores del dashboard)",
+          "hide_notifications": "Ocultar notificaciones emergentes (toasts)",
+          "browser_fullscreen": "Solicitar pantalla completa del navegador al primer toque",
+          "wake_lock": "Mantener pantalla encendida (Screen Wake Lock API)"
+        }
+      }
+    },
+    "error": {
+      "no_dashboards_selected": "Selecciona al menos un dashboard o activa 'Aplicar a todos los dashboards'."
+    }
+  },
+  "entity": {
+    "switch": {
+      "kiosk_mode": {
+        "name": "Modo kiosk"
+      }
+    }
+  }
+}

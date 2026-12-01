@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "创建 Simple Kiosk 配置文件",
+        "description": "配置哪些仪表板和用户进入 100% 全屏模式。每个配置文件都会创建一个开关实体，可实时切换信息亭模式。",
+        "data": {
+          "name": "配置文件名称",
+          "apply_to_all_dashboards": "应用于所有仪表板",
+          "dashboards": "目标仪表板",
+          "exclude_admins": "从不对管理员隐藏导航栏",
+          "target_users": "目标用户（留空表示所有允许的用户）",
+          "hide_header": "隐藏顶部标题栏",
+          "hide_sidebar": "隐藏左侧边栏",
+          "remove_padding": "无边距模式（移除仪表板外边距）",
+          "hide_notifications": "隐藏弹出通知",
+          "browser_fullscreen": "首次触摸时请求浏览器全屏",
+          "wake_lock": "保持屏幕常亮（Screen Wake Lock API）"
+        }
+      }
+    },
+    "error": {
+      "no_dashboards_selected": "请至少选择一个仪表板，或启用“应用于所有仪表板”。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "编辑 Simple Kiosk 配置文件",
+        "description": "更改会立即应用到所有已连接的壁挂面板，无需重新加载页面。",
+        "data": {
+          "apply_to_all_dashboards": "应用于所有仪表板",
+          "dashboards": "目标仪表板",
+          "exclude_admins": "从不对管理员隐藏导航栏",
+          "target_users": "目标用户（留空表示所有允许的用户）",
+          "hide_header": "隐藏顶部标题栏",
+          "hide_sidebar": "隐藏左侧边栏",
+          "remove_padding": "无边距模式（移除仪表板外边距）",
+          "hide_notifications": "隐藏弹出通知",
+          "browser_fullscreen": "首次触摸时请求浏览器全屏",
+          "wake_lock": "保持屏幕常亮（Screen Wake Lock API）"
+        }
+      }
+    },
+    "error": {
+      "no_dashboards_selected": "请至少选择一个仪表板，或启用“应用于所有仪表板”。"
+    }
+  },
+  "entity": {
+    "switch": {
+      "kiosk_mode": {
+        "name": "信息亭模式"
+      }
+    }
+  }
+}

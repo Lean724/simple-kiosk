@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Criar perfil Simple Kiosk",
+        "description": "Configure quais painéis e usuários entrarão no modo 100% tela cheia. Cada perfil cria uma entidade switch para alternar o modo quiosque em tempo real.",
+        "data": {
+          "name": "Nome do perfil",
+          "apply_to_all_dashboards": "Aplicar a todos os painéis",
+          "dashboards": "Painéis de destino",
+          "exclude_admins": "Nunca ocultar barras para administradores",
+          "target_users": "Usuários de destino (deixe vazio para todos os usuários permitidos)",
+          "hide_header": "Ocultar barra superior",
+          "hide_sidebar": "Ocultar barra lateral esquerda",
+          "remove_padding": "Modo borda a borda (remover margens externas do painel)",
+          "hide_notifications": "Ocultar notificações pop-up",
+          "browser_fullscreen": "Solicitar tela cheia do navegador no primeiro toque",
+          "wake_lock": "Manter a tela ativa (Screen Wake Lock API)"
+        }
+      }
+    },
+    "error": {
+      "no_dashboards_selected": "Selecione pelo menos um painel ou ative 'Aplicar a todos os painéis'."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Editar perfil Simple Kiosk",
+        "description": "As alterações são aplicadas imediatamente a todos os wallpanels conectados sem recarregar.",
+        "data": {
+          "apply_to_all_dashboards": "Aplicar a todos os painéis",
+          "dashboards": "Painéis de destino",
+          "exclude_admins": "Nunca ocultar barras para administradores",
+          "target_users": "Usuários de destino (deixe vazio para todos os usuários permitidos)",
+          "hide_header": "Ocultar barra superior",
+          "hide_sidebar": "Ocultar barra lateral esquerda",
+          "remove_padding": "Modo borda a borda (remover margens externas do painel)",
+          "hide_notifications": "Ocultar notificações pop-up",
+          "browser_fullscreen": "Solicitar tela cheia do navegador no primeiro toque",
+          "wake_lock": "Manter a tela ativa (Screen Wake Lock API)"
+        }
+      }
+    },
+    "error": {
+      "no_dashboards_selected": "Selecione pelo menos um painel ou ative 'Aplicar a todos os painéis'."
+    }
+  },
+  "entity": {
+    "switch": {
+      "kiosk_mode": {
+        "name": "Modo quiosque"
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Utwórz profil Simple Kiosk",
+        "description": "Skonfiguruj, które pulpity i użytkownicy mają przechodzić w tryb 100% pełnoekranowy. Każdy profil tworzy encję switch do przełączania w czasie rzeczywistym.",
+        "data": {
+          "name": "Nazwa profilu",
+          "apply_to_all_dashboards": "Zastosuj do wszystkich pulpitów",
+          "dashboards": "Docelowe pulpity",
+          "exclude_admins": "Nigdy nie ukrywaj pasków dla administratorów",
+          "target_users": "Docelowi użytkownicy (pozostaw puste dla wszystkich dozwolonych)",
+          "hide_header": "Ukryj górny pasek nagłówka",
+          "hide_sidebar": "Ukryj lewy pasek boczny",
+          "remove_padding": "Tryb od krawędzi do krawędzi (usuń zewnętrzne marginesy)",
+          "hide_notifications": "Ukryj wyskakujące powiadomienia",
+          "browser_fullscreen": "Żądaj pełnego ekranu przeglądarki przy pierwszym dotknięciu",
+          "wake_lock": "Utrzymuj ekran włączony (Screen Wake Lock API)"
+        }
+      }
+    },
+    "error": {
+      "no_dashboards_selected": "Wybierz co najmniej jeden pulpit lub włącz „Zastosuj do wszystkich pulpitów”."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edytuj profil Simple Kiosk",
+        "description": "Zmiany są stosowane natychmiast na wszystkich podłączonych panelach bez przeładowywania.",
+        "data": {
+          "apply_to_all_dashboards": "Zastosuj do wszystkich pulpitów",
+          "dashboards": "Docelowe pulpity",
+          "exclude_admins": "Nigdy nie ukrywaj pasków dla administratorów",
+          "target_users": "Docelowi użytkownicy (pozostaw puste dla wszystkich dozwolonych)",
+          "hide_header": "Ukryj górny pasek nagłówka",
+          "hide_sidebar": "Ukryj lewy pasek boczny",
+          "remove_padding": "Tryb od krawędzi do krawędzi (usuń zewnętrzne marginesy)",
+          "hide_notifications": "Ukryj wyskakujące powiadomienia",
+          "browser_fullscreen": "Żądaj pełnego ekranu przeglądarki przy pierwszym dotknięciu",
+          "wake_lock": "Utrzymuj ekran włączony (Screen Wake Lock API)"
+        }
+      }
+    },
+    "error": {
+      "no_dashboards_selected": "Wybierz co najmniej jeden pulpit lub włącz „Zastosuj do wszystkich pulpitów”."
+    }
+  },
+  "entity": {
+    "switch": {
+      "kiosk_mode": {
+        "name": "Tryb kiosku"
+      }
+    }
+  }
+}

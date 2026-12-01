@@ -1,0 +1,56 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Créer un profil Simple Kiosk",
+        "description": "Configurez quels tableaux de bord et utilisateurs passent en mode plein écran à 100 %. Chaque profil crée une entité switch pour activer ou désactiver le mode kiosque en temps réel.",
+        "data": {
+          "name": "Nom du profil",
+          "apply_to_all_dashboards": "Appliquer à tous les tableaux de bord",
+          "dashboards": "Tableaux de bord cibles",
+          "exclude_admins": "Ne jamais masquer les barres pour les administrateurs",
+          "target_users": "Utilisateurs cibles (laisser vide pour tous les utilisateurs autorisés)",
+          "hide_header": "Masquer la barre supérieure",
+          "hide_sidebar": "Masquer la barre latérale gauche",
+          "remove_padding": "Mode bord à bord (supprimer les marges extérieures)",
+          "hide_notifications": "Masquer les notifications contextuelles",
+          "browser_fullscreen": "Demander le plein écran du navigateur au premier toucher",
+          "wake_lock": "Garder l'écran allumé (Screen Wake Lock API)"
+        }
+      }
+    },
+    "error": {
+      "no_dashboards_selected": "Sélectionnez au moins un tableau de bord ou activez « Appliquer à tous les tableaux de bord »."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Modifier le profil Simple Kiosk",
+        "description": "Les modifications s'appliquent immédiatement sur tous les panneaux muraux connectés sans rechargement.",
+        "data": {
+          "apply_to_all_dashboards": "Appliquer à tous les tableaux de bord",
+          "dashboards": "Tableaux de bord cibles",
+          "exclude_admins": "Ne jamais masquer les barres pour les administrateurs",
+          "target_users": "Utilisateurs cibles (laisser vide pour tous les utilisateurs autorisés)",
+          "hide_header": "Masquer la barre supérieure",
+          "hide_sidebar": "Masquer la barre latérale gauche",
+          "remove_padding": "Mode bord à bord (supprimer les marges extérieures)",
+          "hide_notifications": "Masquer les notifications contextuelles",
+          "browser_fullscreen": "Demander le plein écran du navigateur au premier toucher",
+          "wake_lock": "Garder l'écran allumé (Screen Wake Lock API)"
+        }
+      }
+    },
+    "error": {
+      "no_dashboards_selected": "Sélectionnez au moins un tableau de bord ou activez « Appliquer à tous les tableaux de bord »."
+    }
+  },
+  "entity": {
+    "switch": {
+      "kiosk_mode": {
+        "name": "Mode kiosque"
+      }
+    }
+  }
+}
