@@ -2,54 +2,39 @@
   "config": {
     "step": {
       "user": {
-        "title": "Simple Kiosk-Profil erstellen",
-        "description": "Konfiguriere, welche Dashboards und Benutzer in den 100-%-Vollbildmodus wechseln. Jedes Profil erstellt eine Switch-Entität zum Umschalten in Echtzeit.",
-        "data": {
-          "name": "Profilname",
-          "apply_to_all_dashboards": "Auf alle Dashboards anwenden",
-          "dashboards": "Ziel-Dashboards",
-          "exclude_admins": "Leisten für Administratoren niemals ausblenden",
-          "target_users": "Zielbenutzer (leer lassen für alle erlaubten Benutzer)",
-          "hide_header": "Obere Kopfzeile ausblenden",
-          "hide_sidebar": "Linke Seitenleiste ausblenden",
-          "remove_padding": "Randloser Modus (äußere Dashboard-Abstände entfernen)",
-          "hide_notifications": "Popup-Benachrichtigungen ausblenden",
-          "browser_fullscreen": "Browser-Vollbild beim ersten Tippen anfordern",
-          "wake_lock": "Bildschirm aktiv halten (Screen Wake Lock API)"
-        }
+        "title": "Simple Kiosk einrichten",
+        "description": "Simple Kiosk erkennt automatisch alle deine Home-Assistant-Dashboards und erstellt für jedes Dashboard ein eigenes Gerät mit individuellen Switch-Entitäten (Kiosk-Modus, Administratoren ausschließen, Kopfzeile ausblenden, Seitenleiste ausblenden, Randloser Modus, Benachrichtigungen ausblenden, Browser-Vollbild und Bildschirm aktiv halten)."
       }
     },
-    "error": {
-      "no_dashboards_selected": "Wähle mindestens ein Dashboard aus oder aktiviere „Auf alle Dashboards anwenden“."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Simple Kiosk-Profil bearbeiten",
-        "description": "Änderungen werden sofort auf allen verbundenen Wallpanels ohne Neuladen übernommen.",
-        "data": {
-          "apply_to_all_dashboards": "Auf alle Dashboards anwenden",
-          "dashboards": "Ziel-Dashboards",
-          "exclude_admins": "Leisten für Administratoren niemals ausblenden",
-          "target_users": "Zielbenutzer (leer lassen für alle erlaubten Benutzer)",
-          "hide_header": "Obere Kopfzeile ausblenden",
-          "hide_sidebar": "Linke Seitenleiste ausblenden",
-          "remove_padding": "Randloser Modus (äußere Dashboard-Abstände entfernen)",
-          "hide_notifications": "Popup-Benachrichtigungen ausblenden",
-          "browser_fullscreen": "Browser-Vollbild beim ersten Tippen anfordern",
-          "wake_lock": "Bildschirm aktiv halten (Screen Wake Lock API)"
-        }
-      }
-    },
-    "error": {
-      "no_dashboards_selected": "Wähle mindestens ein Dashboard aus oder aktiviere „Auf alle Dashboards anwenden“."
+    "abort": {
+      "already_configured": "Simple Kiosk ist bereits konfiguriert."
     }
   },
   "entity": {
     "switch": {
       "kiosk_mode": {
         "name": "Kiosk-Modus"
+      },
+      "exclude_admins": {
+        "name": "Administratoren ausschließen"
+      },
+      "hide_header": {
+        "name": "Kopfzeile ausblenden"
+      },
+      "hide_sidebar": {
+        "name": "Seitenleiste ausblenden"
+      },
+      "remove_padding": {
+        "name": "Randloser Modus"
+      },
+      "hide_notifications": {
+        "name": "Benachrichtigungen ausblenden"
+      },
+      "browser_fullscreen": {
+        "name": "Browser-Vollbild"
+      },
+      "wake_lock": {
+        "name": "Bildschirm aktiv halten"
       }
     }
   }

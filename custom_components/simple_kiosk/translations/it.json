@@ -2,54 +2,39 @@
   "config": {
     "step": {
       "user": {
-        "title": "Crea profilo Simple Kiosk",
-        "description": "Configura quali dashboard e utenti devono entrare in modalità schermo intero al 100%. Ogni profilo crea un'entità switch per attivare o disattivare la modalità kiosk in tempo reale.",
-        "data": {
-          "name": "Nome del profilo",
-          "apply_to_all_dashboards": "Applica a tutte le dashboard",
-          "dashboards": "Dashboard di destinazione",
-          "exclude_admins": "Non nascondere mai le barre agli amministratori",
-          "target_users": "Utenti di destinazione (lascia vuoto per tutti gli utenti consentiti)",
-          "hide_header": "Nascondi barra superiore",
-          "hide_sidebar": "Nascondi barra laterale sinistra",
-          "remove_padding": "Modalità bordo a bordo (rimuovi i margini esterni della dashboard)",
-          "hide_notifications": "Nascondi notifiche popup",
-          "browser_fullscreen": "Richiedi schermo intero del browser al primo tocco",
-          "wake_lock": "Mantieni schermo attivo (Screen Wake Lock API)"
-        }
+        "title": "Configura Simple Kiosk",
+        "description": "Simple Kiosk rileva automaticamente tutte le tue dashboard di Home Assistant e crea un dispositivo dedicato con entità switch individuali per ciascuna dashboard (Modalità kiosk, Escludi amministratori, Nascondi barra superiore, Nascondi barra laterale, Modalità bordo a bordo, Nascondi notifiche, Schermo intero del browser e Mantieni schermo attivo)."
       }
     },
-    "error": {
-      "no_dashboards_selected": "Seleziona almeno una dashboard o attiva 'Applica a tutte le dashboard'."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Modifica profilo Simple Kiosk",
-        "description": "Le modifiche vengono applicate immediatamente a tutti i wallpanel connessi senza ricaricare.",
-        "data": {
-          "apply_to_all_dashboards": "Applica a tutte le dashboard",
-          "dashboards": "Dashboard di destinazione",
-          "exclude_admins": "Non nascondere mai le barre agli amministratori",
-          "target_users": "Utenti di destinazione (lascia vuoto per tutti gli utenti consentiti)",
-          "hide_header": "Nascondi barra superiore",
-          "hide_sidebar": "Nascondi barra laterale sinistra",
-          "remove_padding": "Modalità bordo a bordo (rimuovi i margini esterni della dashboard)",
-          "hide_notifications": "Nascondi notifiche popup",
-          "browser_fullscreen": "Richiedi schermo intero del browser al primo tocco",
-          "wake_lock": "Mantieni schermo attivo (Screen Wake Lock API)"
-        }
-      }
-    },
-    "error": {
-      "no_dashboards_selected": "Seleziona almeno una dashboard o attiva 'Applica a tutte le dashboard'."
+    "abort": {
+      "already_configured": "Simple Kiosk è già configurato."
     }
   },
   "entity": {
     "switch": {
       "kiosk_mode": {
         "name": "Modalità kiosk"
+      },
+      "exclude_admins": {
+        "name": "Escludi amministratori"
+      },
+      "hide_header": {
+        "name": "Nascondi barra superiore"
+      },
+      "hide_sidebar": {
+        "name": "Nascondi barra laterale"
+      },
+      "remove_padding": {
+        "name": "Modalità bordo a bordo"
+      },
+      "hide_notifications": {
+        "name": "Nascondi notifiche"
+      },
+      "browser_fullscreen": {
+        "name": "Schermo intero del browser"
+      },
+      "wake_lock": {
+        "name": "Mantieni schermo attivo"
       }
     }
   }

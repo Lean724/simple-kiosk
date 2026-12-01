@@ -2,54 +2,39 @@
   "config": {
     "step": {
       "user": {
-        "title": "Simple Kiosk-profiel aanmaken",
-        "description": "Configureer welke dashboards en gebruikers naar 100% volledig scherm gaan. Elk profiel maakt een switch-entiteit aan om de kioskmodus realtime te schakelen.",
-        "data": {
-          "name": "Profielnaam",
-          "apply_to_all_dashboards": "Toepassen op alle dashboards",
-          "dashboards": "Doeldashboards",
-          "exclude_admins": "Verberg balken nooit voor beheerders",
-          "target_users": "Doelgebruikers (laat leeg voor alle toegestane gebruikers)",
-          "hide_header": "Bovenste kopbalk verbergen",
-          "hide_sidebar": "Linkerzijbalk verbergen",
-          "remove_padding": "Rand-tot-randmodus (verwijder buitenste dashboardmarges)",
-          "hide_notifications": "Pop-upmeldingen verbergen",
-          "browser_fullscreen": "Vraag browser volledig scherm bij eerste aanraking",
-          "wake_lock": "Scherm wakker houden (Screen Wake Lock API)"
-        }
+        "title": "Simple Kiosk instellen",
+        "description": "Simple Kiosk detecteert automatisch al je Home Assistant-dashboards en maakt voor elk dashboard een apart apparaat aan met individuele switch-entiteiten (Kioskmodus, Beheerders uitsluiten, Bovenste balk verbergen, Zijbalk verbergen, Rand-tot-randmodus, Meldingen verbergen, Browser volledig scherm en Scherm wakker houden)."
       }
     },
-    "error": {
-      "no_dashboards_selected": "Selecteer ten minste één dashboard of schakel 'Toepassen op alle dashboards' in."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Simple Kiosk-profiel bewerken",
-        "description": "Wijzigingen worden direct toegepast op alle verbonden wallpanels zonder opnieuw laden.",
-        "data": {
-          "apply_to_all_dashboards": "Toepassen op alle dashboards",
-          "dashboards": "Doeldashboards",
-          "exclude_admins": "Verberg balken nooit voor beheerders",
-          "target_users": "Doelgebruikers (laat leeg voor alle toegestane gebruikers)",
-          "hide_header": "Bovenste kopbalk verbergen",
-          "hide_sidebar": "Linkerzijbalk verbergen",
-          "remove_padding": "Rand-tot-randmodus (verwijder buitenste dashboardmarges)",
-          "hide_notifications": "Pop-upmeldingen verbergen",
-          "browser_fullscreen": "Vraag browser volledig scherm bij eerste aanraking",
-          "wake_lock": "Scherm wakker houden (Screen Wake Lock API)"
-        }
-      }
-    },
-    "error": {
-      "no_dashboards_selected": "Selecteer ten minste één dashboard of schakel 'Toepassen op alle dashboards' in."
+    "abort": {
+      "already_configured": "Simple Kiosk is al geconfigureerd."
     }
   },
   "entity": {
     "switch": {
       "kiosk_mode": {
         "name": "Kioskmodus"
+      },
+      "exclude_admins": {
+        "name": "Beheerders uitsluiten"
+      },
+      "hide_header": {
+        "name": "Bovenste balk verbergen"
+      },
+      "hide_sidebar": {
+        "name": "Zijbalk verbergen"
+      },
+      "remove_padding": {
+        "name": "Rand-tot-randmodus"
+      },
+      "hide_notifications": {
+        "name": "Meldingen verbergen"
+      },
+      "browser_fullscreen": {
+        "name": "Browser volledig scherm"
+      },
+      "wake_lock": {
+        "name": "Scherm wakker houden"
       }
     }
   }

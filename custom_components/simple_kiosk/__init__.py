@@ -18,11 +18,31 @@ from .const import (
     PLATFORMS,
     STATIC_URL_PATH,
     VERSION,
-    resolve_profile_config,
+    default_dashboard_state,
 )
 from .websocket_api import async_register_websocket_api
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def discover_dashboards(hass: HomeAssistant) -> list[tuple[str, str]]:
+    """Discover all Lovelace dashboards registered in Home Assistant."""
+    panels = hass.data.get("frontend_panels", {}) or {}
+    found: dict[str, str] = {}
+
+    for url_path, panel in panels.items():
+        component_name = getattr(panel, "component_name", None)
+        if component_name != "lovelace" and url_path != "lovelace":
+            continue
+        title = getattr(panel, "sidebar_title", None) or (
+            "Overview" if url_path == "lovelace" else str(url_path)
+        )
+        found[str(url_path)] = str(title)
+
+    if "lovelace" not in found:
+        found["lovelace"] = "Overview"
+
+    return sorted(found.items(), key=lambda item: item[1].lower())
 
 
 async def _async_register_frontend(hass: HomeAssistant) -> None:
@@ -61,53 +81,40 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the Simple Kiosk component."""
     domain_data = hass.data.setdefault(DOMAIN, {})
-    domain_data.setdefault("entries", {})
+    domain_data.setdefault("dashboards", {})
     await _async_register_frontend(hass)
     async_register_websocket_api(hass)
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Simple Kiosk profile from a config entry."""
+    """Set up Simple Kiosk and create per-dashboard devices and switch entities."""
     domain_data = hass.data.setdefault(DOMAIN, {})
-    entries: dict[str, dict[str, Any]] = domain_data.setdefault("entries", {})
+    dashboards: dict[str, dict[str, Any]] = domain_data.setdefault("dashboards", {})
 
     await _async_register_frontend(hass)
     async_register_websocket_api(hass)
 
-    profile_config = resolve_profile_config(entry.data, entry.options)
-    existing = entries.get(entry.entry_id)
-    enabled = bool(existing["enabled"]) if existing else True
+    discovered = discover_dashboards(hass)
+    for url_path, title in discovered:
+        if url_path not in dashboards:
+            dashboards[url_path] = default_dashboard_state(url_path, title)
+        else:
+            dashboards[url_path]["title"] = title
 
-    entries[entry.entry_id] = {
-        "config": profile_config,
-        "enabled": enabled,
-    }
-
-    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    domain_data["discovered_dashboards"] = discovered
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     hass.bus.async_fire(EVENT_UPDATED, {"entry_id": entry.entry_id})
     return True
 
 
-async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Handle options update and notify connected frontends immediately."""
-    domain_data = hass.data.get(DOMAIN, {})
-    entries = domain_data.get("entries", {})
-    if entry.entry_id in entries:
-        entries[entry.entry_id]["config"] = resolve_profile_config(
-            entry.data, entry.options
-        )
-    hass.bus.async_fire(EVENT_UPDATED, {"entry_id": entry.entry_id})
-
-
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a Simple Kiosk config entry and restore UI on connected browsers."""
+    """Unload Simple Kiosk and restore UI on connected browsers."""
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         domain_data = hass.data.get(DOMAIN, {})
-        entries = domain_data.get("entries", {})
-        entries.pop(entry.entry_id, None)
+        domain_data["dashboards"] = {}
+        domain_data["discovered_dashboards"] = []
         hass.bus.async_fire(EVENT_UPDATED, {"entry_id": entry.entry_id})
     return unload_ok

@@ -9,36 +9,40 @@ import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
-from .const import DOMAIN, VERSION
+from .const import (
+    DOMAIN,
+    OPT_BROWSER_FULLSCREEN,
+    OPT_ENABLED,
+    OPT_EXCLUDE_ADMINS,
+    OPT_HIDE_HEADER,
+    OPT_HIDE_NOTIFICATIONS,
+    OPT_HIDE_SIDEBAR,
+    OPT_REMOVE_PADDING,
+    OPT_WAKE_LOCK,
+    VERSION,
+)
 
 
-def build_profiles_payload(
-    entries: Mapping[str, Mapping[str, Any]],
-) -> list[dict[str, Any]]:
-    """Build serializable profile list for frontend clients."""
-    profiles: list[dict[str, Any]] = []
-    for entry_id, runtime in entries.items():
-        cfg = runtime.get("config", {})
-        profiles.append(
-            {
-                "entry_id": entry_id,
-                "name": cfg.get("name", ""),
-                "enabled": bool(runtime.get("enabled", True)),
-                "apply_to_all_dashboards": bool(
-                    cfg.get("apply_to_all_dashboards", False)
-                ),
-                "dashboards": list(cfg.get("dashboards", [])),
-                "exclude_admins": bool(cfg.get("exclude_admins", True)),
-                "target_users": list(cfg.get("target_users", [])),
-                "hide_header": bool(cfg.get("hide_header", True)),
-                "hide_sidebar": bool(cfg.get("hide_sidebar", True)),
-                "remove_padding": bool(cfg.get("remove_padding", True)),
-                "hide_notifications": bool(cfg.get("hide_notifications", False)),
-                "browser_fullscreen": bool(cfg.get("browser_fullscreen", False)),
-                "wake_lock": bool(cfg.get("wake_lock", False)),
-            }
-        )
-    return profiles
+def build_dashboards_payload(
+    dashboards: Mapping[str, Mapping[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Build serializable per-dashboard configuration map for frontend clients."""
+    payload: dict[str, dict[str, Any]] = {}
+    for url_path, state in dashboards.items():
+        key = str(url_path).lower()
+        payload[key] = {
+            "dashboard": str(url_path),
+            "title": str(state.get("title", url_path)),
+            OPT_ENABLED: bool(state.get(OPT_ENABLED, False)),
+            OPT_EXCLUDE_ADMINS: bool(state.get(OPT_EXCLUDE_ADMINS, True)),
+            OPT_HIDE_HEADER: bool(state.get(OPT_HIDE_HEADER, True)),
+            OPT_HIDE_SIDEBAR: bool(state.get(OPT_HIDE_SIDEBAR, True)),
+            OPT_REMOVE_PADDING: bool(state.get(OPT_REMOVE_PADDING, True)),
+            OPT_HIDE_NOTIFICATIONS: bool(state.get(OPT_HIDE_NOTIFICATIONS, False)),
+            OPT_BROWSER_FULLSCREEN: bool(state.get(OPT_BROWSER_FULLSCREEN, False)),
+            OPT_WAKE_LOCK: bool(state.get(OPT_WAKE_LOCK, False)),
+        }
+    return payload
 
 
 @websocket_api.websocket_command(
@@ -52,14 +56,14 @@ def ws_get_config(
     connection: websocket_api.ActiveConnection,
     msg: dict[str, Any],
 ) -> None:
-    """Return active Simple Kiosk profiles to authenticated frontend clients."""
+    """Return per-dashboard Simple Kiosk config to authenticated frontend clients."""
     domain_data = hass.data.get(DOMAIN, {})
-    entries = domain_data.get("entries", {})
+    dashboards = domain_data.get("dashboards", {})
     connection.send_result(
         msg["id"],
         {
             "version": VERSION,
-            "profiles": build_profiles_payload(entries),
+            "dashboards": build_dashboards_payload(dashboards),
         },
     )
 

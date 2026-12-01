@@ -2,54 +2,39 @@
   "config": {
     "step": {
       "user": {
-        "title": "Create Simple Kiosk profile",
-        "description": "Configure which dashboards and users should enter 100% fullscreen mode. Each profile creates a switch entity to toggle kiosk mode in real time.",
-        "data": {
-          "name": "Profile name",
-          "apply_to_all_dashboards": "Apply to all dashboards",
-          "dashboards": "Target dashboards",
-          "exclude_admins": "Never hide bars for administrators",
-          "target_users": "Target users (leave empty for all allowed users)",
-          "hide_header": "Hide top header bar",
-          "hide_sidebar": "Hide left sidebar",
-          "remove_padding": "Edge-to-edge mode (remove outer dashboard padding)",
-          "hide_notifications": "Hide popup notifications (toasts)",
-          "browser_fullscreen": "Request browser fullscreen on first touch",
-          "wake_lock": "Keep screen awake (Screen Wake Lock API)"
-        }
+        "title": "Set up Simple Kiosk",
+        "description": "Simple Kiosk automatically discovers all your Home Assistant dashboards and creates a dedicated device with individual switch entities for each dashboard (Kiosk mode, Exclude administrators, Hide top header, Hide left sidebar, Edge-to-edge mode, Hide notifications, Browser fullscreen, and Keep screen awake)."
       }
     },
-    "error": {
-      "no_dashboards_selected": "Select at least one dashboard or enable 'Apply to all dashboards'."
-    }
-  },
-  "options": {
-    "step": {
-      "init": {
-        "title": "Edit Simple Kiosk profile",
-        "description": "Changes apply immediately to all connected wallpanels without reloading.",
-        "data": {
-          "apply_to_all_dashboards": "Apply to all dashboards",
-          "dashboards": "Target dashboards",
-          "exclude_admins": "Never hide bars for administrators",
-          "target_users": "Target users (leave empty for all allowed users)",
-          "hide_header": "Hide top header bar",
-          "hide_sidebar": "Hide left sidebar",
-          "remove_padding": "Edge-to-edge mode (remove outer dashboard padding)",
-          "hide_notifications": "Hide popup notifications (toasts)",
-          "browser_fullscreen": "Request browser fullscreen on first touch",
-          "wake_lock": "Keep screen awake (Screen Wake Lock API)"
-        }
-      }
-    },
-    "error": {
-      "no_dashboards_selected": "Select at least one dashboard or enable 'Apply to all dashboards'."
+    "abort": {
+      "already_configured": "Simple Kiosk is already configured."
     }
   },
   "entity": {
     "switch": {
       "kiosk_mode": {
         "name": "Kiosk mode"
+      },
+      "exclude_admins": {
+        "name": "Exclude administrators"
+      },
+      "hide_header": {
+        "name": "Hide top header"
+      },
+      "hide_sidebar": {
+        "name": "Hide left sidebar"
+      },
+      "remove_padding": {
+        "name": "Edge-to-edge mode"
+      },
+      "hide_notifications": {
+        "name": "Hide notifications"
+      },
+      "browser_fullscreen": {
+        "name": "Browser fullscreen"
+      },
+      "wake_lock": {
+        "name": "Keep screen awake"
       }
     }
   }

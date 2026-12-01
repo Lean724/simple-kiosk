@@ -1,7 +1,7 @@
 /**
  * Simple Kiosk — Frontend runtime for Home Assistant.
  * Auto-injected by custom_components/simple_kiosk.
- * Zero external dependencies, event-driven (E-ink friendly, no polling loops).
+ * Per-dashboard reactive configuration, zero external dependencies, E-ink friendly.
  */
 
 const STYLE_ATTR = "data-simple-kiosk";
@@ -14,7 +14,7 @@ const EVENT_UPDATED = "simple_kiosk_updated";
  *   "/" -> "lovelace"
  *   "/lovelace/0" -> "lovelace"
  *   "/dashboard-eink/0" -> "dashboard-eink"
- *   "/eink" -> "eink"
+ *   "/eink/" -> "eink"
  */
 export function extractDashboardPath(pathname) {
   if (!pathname || typeof pathname !== "string") {
@@ -29,9 +29,9 @@ export function extractDashboardPath(pathname) {
 }
 
 /**
- * Evaluate all configured profiles against current user and dashboard.
+ * Evaluate the active kiosk state for the current dashboard and user.
  */
-export function evaluateKioskState(profiles, context) {
+export function evaluateKioskState(dashboardsMap, context) {
   const result = {
     active: false,
     hideHeader: false,
@@ -42,51 +42,28 @@ export function evaluateKioskState(profiles, context) {
     wakeLock: false,
   };
 
-  if (!Array.isArray(profiles) || profiles.length === 0) {
+  if (!dashboardsMap || typeof dashboardsMap !== "object") {
     return result;
   }
 
-  const userId = context?.userId ?? "";
   const isAdmin = Boolean(context?.isAdmin);
   const dashboardPath = (context?.dashboardPath || "lovelace").toLowerCase();
+  const cfg = dashboardsMap[dashboardPath];
 
-  for (const profile of profiles) {
-    if (!profile || !profile.enabled) {
-      continue;
-    }
-
-    if (profile.exclude_admins && isAdmin) {
-      continue;
-    }
-
-    const targetUsers = Array.isArray(profile.target_users)
-      ? profile.target_users
-      : [];
-    if (targetUsers.length > 0 && !targetUsers.includes(userId)) {
-      continue;
-    }
-
-    const applyAll = Boolean(profile.apply_to_all_dashboards);
-    const dashboards = Array.isArray(profile.dashboards)
-      ? profile.dashboards
-      : [];
-    const dashboardMatches =
-      applyAll ||
-      dashboards.some(
-        (d) => typeof d === "string" && d.toLowerCase() === dashboardPath
-      );
-
-    if (!dashboardMatches) {
-      continue;
-    }
-
-    if (profile.hide_header) result.hideHeader = true;
-    if (profile.hide_sidebar) result.hideSidebar = true;
-    if (profile.remove_padding) result.removePadding = true;
-    if (profile.hide_notifications) result.hideNotifications = true;
-    if (profile.browser_fullscreen) result.browserFullscreen = true;
-    if (profile.wake_lock) result.wakeLock = true;
+  if (!cfg || !cfg.enabled) {
+    return result;
   }
+
+  if (cfg.exclude_admins && isAdmin) {
+    return result;
+  }
+
+  result.hideHeader = Boolean(cfg.hide_header);
+  result.hideSidebar = Boolean(cfg.hide_sidebar);
+  result.removePadding = Boolean(cfg.remove_padding);
+  result.hideNotifications = Boolean(cfg.hide_notifications);
+  result.browserFullscreen = Boolean(cfg.browser_fullscreen);
+  result.wakeLock = Boolean(cfg.wake_lock);
 
   result.active =
     result.hideHeader ||
@@ -101,8 +78,52 @@ export function evaluateKioskState(profiles, context) {
 
 /**
  * CSS injected into home-assistant-main shadowRoot.
+ * Overrides :host([expanded]) specificity to eliminate the 256px desktop sidebar gap.
  */
 export function buildMainStyles(state) {
+  if (!state.hideSidebar) {
+    return "";
+  }
+  return `
+    :host,
+    :host([expanded]),
+    :host([narrow]) {
+      --mdc-drawer-width: 0px !important;
+      --app-drawer-width: 0px !important;
+    }
+    ha-drawer,
+    ha-drawer[open],
+    ha-drawer[type="dismissible"],
+    ha-drawer[type="standard"],
+    ha-drawer[type="modal"] {
+      --mdc-drawer-width: 0px !important;
+      --app-drawer-width: 0px !important;
+    }
+    ha-sidebar {
+      display: none !important;
+      width: 0px !important;
+      min-width: 0px !important;
+      border: none !important;
+      border-right: none !important;
+      border-inline-end: none !important;
+    }
+    partial-panel-resolver,
+    [slot="appContent"] {
+      margin-left: 0px !important;
+      margin-inline-start: 0px !important;
+      padding-left: 0px !important;
+      padding-inline-start: 0px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+  `;
+}
+
+/**
+ * CSS injected into ha-drawer (and nested mwc-drawer) shadowRoot
+ * to remove both the sidebar container, its divider border, and content offset.
+ */
+export function buildDrawerStyles(state) {
   if (!state.hideSidebar) {
     return "";
   }
@@ -111,45 +132,32 @@ export function buildMainStyles(state) {
       --mdc-drawer-width: 0px !important;
       --app-drawer-width: 0px !important;
     }
-    ha-drawer {
-      --mdc-drawer-width: 0px !important;
-    }
-    ha-sidebar {
+    aside,
+    .mdc-drawer,
+    .mdc-drawer--open,
+    .mdc-drawer--dismissible,
+    .mdc-drawer--modal {
       display: none !important;
       width: 0px !important;
       min-width: 0px !important;
-    }
-    partial-panel-resolver {
-      margin-left: 0px !important;
-      margin-inline-start: 0px !important;
-      width: 100% !important;
-      max-width: 100% !important;
-    }
-  `;
-}
-
-/**
- * CSS injected into ha-drawer shadowRoot to eliminate left sidebar gap cleanly.
- */
-export function buildDrawerStyles(state) {
-  if (!state.hideSidebar) {
-    return "";
-  }
-  return `
-    .mdc-drawer {
-      display: none !important;
-      width: 0px !important;
+      max-width: 0px !important;
+      border: none !important;
+      border-right: none !important;
+      border-inline-end: none !important;
     }
     .mdc-drawer-scrim {
       display: none !important;
     }
-    .mdc-drawer-app-content {
+    .mdc-drawer-app-content,
+    .mdc-drawer--open + .mdc-drawer-app-content,
+    .mdc-drawer--dismissible.mdc-drawer--open + .mdc-drawer-app-content {
       margin-left: 0px !important;
       margin-inline-start: 0px !important;
-      width: 100% !important;
-      max-width: 100% !important;
       padding-left: 0px !important;
       padding-inline-start: 0px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      left: 0px !important;
     }
   `;
 }
@@ -264,8 +272,8 @@ function applyStyleToRoot(shadowRoot, cssText) {
 
 class SimpleKioskController {
   constructor() {
-    this._profiles = [];
-    this._state = evaluateKioskState([], {});
+    this._dashboards = {};
+    this._state = evaluateKioskState({}, {});
     this._haEl = null;
     this._unsubscribeEvents = null;
     this._observers = [];
@@ -329,9 +337,10 @@ class SimpleKioskController {
       const response = await hass.connection.sendMessagePromise({
         type: WS_GET_CONFIG,
       });
-      this._profiles = Array.isArray(response?.profiles)
-        ? response.profiles
-        : [];
+      this._dashboards =
+        response?.dashboards && typeof response.dashboards === "object"
+          ? response.dashboards
+          : {};
       this._scheduleApply();
     } catch {
       // Ignore transient WS errors; reconnect handler will retry.
@@ -387,8 +396,8 @@ class SimpleKioskController {
     const user = hass?.user;
     const dashboardPath = extractDashboardPath(window.location.pathname);
 
-    this._state = evaluateKioskState(this._profiles, {
-      userId: user?.id ?? "",
+    const prevHideSidebar = this._state.hideSidebar;
+    this._state = evaluateKioskState(this._dashboards, {
       isAdmin: Boolean(user?.is_admin),
       dashboardPath,
     });
@@ -399,7 +408,12 @@ class SimpleKioskController {
 
       const drawer = main.shadowRoot.querySelector("ha-drawer");
       if (drawer?.shadowRoot) {
-        applyStyleToRoot(drawer.shadowRoot, buildDrawerStyles(this._state));
+        const drawerCss = buildDrawerStyles(this._state);
+        applyStyleToRoot(drawer.shadowRoot, drawerCss);
+        const nestedMwcDrawer = drawer.shadowRoot.querySelector("mwc-drawer");
+        if (nestedMwcDrawer?.shadowRoot) {
+          applyStyleToRoot(nestedMwcDrawer.shadowRoot, drawerCss);
+        }
       }
 
       const resolver = main.shadowRoot.querySelector("partial-panel-resolver");
@@ -437,6 +451,12 @@ class SimpleKioskController {
         notificationManager.shadowRoot,
         buildNotificationStyles(this._state)
       );
+    }
+
+    if (prevHideSidebar !== this._state.hideSidebar) {
+      window.setTimeout(() => {
+        window.dispatchEvent(new Event("resize"));
+      }, 50);
     }
 
     this._syncBrowserFullscreen();

@@ -30,6 +30,9 @@ def _install_ha_stubs() -> None:
     ha_const = _make_module("homeassistant.const")
     ha_const.STATE_OFF = "off"
     ha_const.STATE_ON = "on"
+    ha_const.EntityCategory = types.SimpleNamespace(
+        CONFIG="config", DIAGNOSTIC="diagnostic"
+    )
 
     ha_core = _make_module("homeassistant.core")
     ha_core.HomeAssistant = object
@@ -76,6 +79,10 @@ def _install_ha_stubs() -> None:
 
     class _SwitchEntity:
         _attr_is_on: bool = False
+
+        @property
+        def is_on(self) -> bool:
+            return self._attr_is_on
 
         async def async_added_to_hass(self) -> None:
             return None
