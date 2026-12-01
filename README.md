@@ -1,17 +1,21 @@
 # Simple Kiosk for Home Assistant
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Lean724&repository=simple-kiosk&category=integration)
 
-A lightweight, native Home Assistant integration to turn any dashboard into a **100% fullscreen wallpanel** (desktop browsers, tablets, wall displays, and E-ink screens) with **zero URL parameters** and **per-dashboard real-time `switch` entities**.
+A lightweight, native Home Assistant integration to turn any dashboard into a **100% fullscreen wallpanel** (desktop browsers, tablets, wall displays, and E-ink screens) with **zero URL parameters**, **per-dashboard real-time `switch` entities**, and an optional **quick-configuration sidebar panel**.
+
+![Simple Kiosk Quick-Configuration Panel](images/simple-kiosk-panel.jpg)
 
 ## Features
 
-- **Automatic dashboard discovery:** Add Simple Kiosk once and it automatically creates one **Device per dashboard** (e.g., *Overview*, *Eink*, *Tablet*, etc.).
-- **Independent per-dashboard entities:** Each dashboard gets 8 persistent `switch` entities (`RestoreEntity`) that take effect immediately without reloading the browser:
+- **Automatic live dashboard sync:** Add Simple Kiosk once and it automatically creates one **Device per dashboard** (e.g., *Overview*, *Eink*, *Tablet*). Creating, renaming, or deleting dashboards in Home Assistant automatically adds, updates, or cleans up their devices and entities in real time—no reload required.
+- **Optional Quick-Configuration Sidebar Panel:** During setup (or anytime in integration Options), enable the admin-only **Simple Kiosk** sidebar panel to view, filter, and toggle every dashboard's fullscreen settings from a single screen.
+- **Independent per-dashboard entities:** Each dashboard gets 8 persistent `switch` entities (`RestoreEntity`) that apply immediately without reloading the browser:
   - **Kiosk mode** (master toggle — `off` by default)
   - **Exclude administrators** (`on` by default so admin users never lose navigation while editing)
   - **Hide top header** (`on` by default)
-  - **Hide left sidebar** (`on` by default, removing the entire 256px desktop drawer width and divider border)
+  - **Hide left sidebar** (`on` by default, fully collapsing the sidebar width and divider border in both HA 2024–2025 MDC and HA 2026 Web Awesome layouts)
   - **Edge-to-edge mode** (remove outer dashboard margins/padding — `on` by default)
   - **Hide notifications** (hide popup toast notifications — `off` by default)
   - **Browser fullscreen** (request browser Fullscreen API on first touch — `off` by default)
@@ -22,11 +26,13 @@ A lightweight, native Home Assistant integration to turn any dashboard into a **
 
 ## Installation
 
-### Via HACS (Custom Repository)
+### Via HACS (Recommended)
 
-1. Open **HACS** → menu (`⋮`) → **Custom repositories**.
-2. Add `https://github.com/Lean724/simple-kiosk` with category **Integration**.
-3. Install **Simple Kiosk** and restart Home Assistant.
+1. Open **HACS** in Home Assistant.
+2. Search for **Simple Kiosk** and click **Download**.
+3. Restart Home Assistant.
+
+*(Alternatively, click the **Open in HACS** button at the top of this page, or add `https://github.com/Lean724/simple-kiosk` as a **Custom repository** with category **Integration**.)*
 
 ### Manual Installation
 
@@ -36,9 +42,13 @@ A lightweight, native Home Assistant integration to turn any dashboard into a **
 ## Setup & Usage
 
 1. Go to **Settings → Devices & Services → Add Integration → Simple Kiosk**.
-2. Open **Settings → Devices & Services → Simple Kiosk** to see a dedicated device for each of your dashboards.
-3. For any dashboard (e.g., *Eink*), adjust its configuration switches (`Exclude administrators`, `Hide top header`, `Hide left sidebar`, etc.) and toggle **Kiosk mode** `on` or `off` at any time.
-4. Whenever you create a new dashboard in Home Assistant, simply **Reload** the Simple Kiosk integration to generate its device and switches automatically.
+2. Choose whether to enable the **Simple Kiosk** quick-configuration panel in the sidebar (admins only).
+3. Open the **Simple Kiosk** panel in the sidebar—or open **Settings → Devices & Services → Simple Kiosk**—to configure each dashboard independently and toggle **Kiosk mode** on or off in real time.
+
+## Notes & Browser Limitations
+
+- **Browser Fullscreen API:** Modern browsers require at least one user gesture (tap or click) before entering native fullscreen mode. When enabled, Simple Kiosk requests fullscreen on the first touch or keypress.
+- **Screen Wake Lock API:** Requires a secure context (`HTTPS` or `localhost`). On plain HTTP or unsupported browsers it degrades silently without errors.
 
 ## License
 
