@@ -33,6 +33,7 @@ def build_dashboards_payload(
         payload[key] = {
             "dashboard": str(url_path),
             "title": str(state.get("title", url_path)),
+            "entity_ids": dict(state.get("entity_ids", {})),
             OPT_ENABLED: bool(state.get(OPT_ENABLED, False)),
             OPT_EXCLUDE_ADMINS: bool(state.get(OPT_EXCLUDE_ADMINS, True)),
             OPT_HIDE_HEADER: bool(state.get(OPT_HIDE_HEADER, True)),

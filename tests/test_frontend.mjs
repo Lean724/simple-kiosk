@@ -9,6 +9,7 @@ import {
   evaluateKioskState,
   extractDashboardPath,
 } from "../custom_components/simple_kiosk/frontend/simple-kiosk.js";
+import { resolvePanelLanguage } from "../custom_components/simple_kiosk/frontend/simple-kiosk-panel.js";
 
 test("extractDashboardPath parses Home Assistant URLs accurately", () => {
   assert.equal(extractDashboardPath("/"), "lovelace");
@@ -108,9 +109,12 @@ test("CSS builders override expanded desktop sidebar width, border, and margins 
   };
   const mainCss = buildMainStyles(full);
   assert.match(mainCss, /:host\(\[expanded\]\)/);
+  assert.match(mainCss, /--ha-sidebar-width:\s*0px !important/);
   assert.match(mainCss, /--mdc-drawer-width:\s*0px !important/);
 
   const drawerCss = buildDrawerStyles(full);
+  assert.match(drawerCss, /wa-drawer/);
+  assert.match(drawerCss, /\.sidebar-shell/);
   assert.match(drawerCss, /\.mdc-drawer--dismissible/);
   assert.match(drawerCss, /border-right:\s*none !important/);
   assert.match(drawerCss, /\.mdc-drawer-app-content/);
@@ -118,4 +122,13 @@ test("CSS builders override expanded desktop sidebar width, border, and margins 
   assert.match(buildLovelaceStyles(full), /--header-height:\s*0px !important/);
   assert.match(buildViewStyles(full), /padding:\s*0px !important/);
   assert.match(buildNotificationStyles(full), /ha-toast/);
+});
+
+test("resolvePanelLanguage resolves regional variants and falls back to English", () => {
+  assert.equal(resolvePanelLanguage("es-AR"), "es");
+  assert.equal(resolvePanelLanguage("zh-CN"), "zh-Hans");
+  assert.equal(resolvePanelLanguage("pt-BR"), "pt");
+  assert.equal(resolvePanelLanguage("de"), "de");
+  assert.equal(resolvePanelLanguage("ja"), "en");
+  assert.equal(resolvePanelLanguage(undefined), "en");
 });

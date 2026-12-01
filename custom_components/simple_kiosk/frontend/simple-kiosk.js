@@ -1,20 +1,25 @@
 /**
  * Simple Kiosk — Frontend runtime for Home Assistant.
  * Auto-injected by custom_components/simple_kiosk.
+ * Compatible with HA 2024-2026+ (MDC drawer & Web Awesome / Lit ha-drawer).
  * Per-dashboard reactive configuration, zero external dependencies, E-ink friendly.
  */
 
 const STYLE_ATTR = "data-simple-kiosk";
+const HIDDEN_ATTR = "data-simple-kiosk-hidden";
 const WS_GET_CONFIG = "simple_kiosk/get_config";
 const EVENT_UPDATED = "simple_kiosk_updated";
 
+const SIDEBAR_WIDTH_VARS = [
+  "--ha-sidebar-width",
+  "--mdc-drawer-width",
+  "--app-drawer-width",
+  "--sidebar-width",
+  "--drawer-width",
+];
+
 /**
  * Extract the Home Assistant dashboard url_path from a browser pathname.
- * Examples:
- *   "/" -> "lovelace"
- *   "/lovelace/0" -> "lovelace"
- *   "/dashboard-eink/0" -> "dashboard-eink"
- *   "/eink/" -> "eink"
  */
 export function extractDashboardPath(pathname) {
   if (!pathname || typeof pathname !== "string") {
@@ -78,7 +83,7 @@ export function evaluateKioskState(dashboardsMap, context) {
 
 /**
  * CSS injected into home-assistant-main shadowRoot.
- * Overrides :host([expanded]) specificity to eliminate the 256px desktop sidebar gap.
+ * Overrides both legacy --mdc-drawer-width and HA 2026 --ha-sidebar-width.
  */
 export function buildMainStyles(state) {
   if (!state.hideSidebar) {
@@ -88,16 +93,30 @@ export function buildMainStyles(state) {
     :host,
     :host([expanded]),
     :host([narrow]) {
+      --ha-sidebar-width: 0px !important;
       --mdc-drawer-width: 0px !important;
       --app-drawer-width: 0px !important;
+      --sidebar-width: 0px !important;
+      --drawer-width: 0px !important;
     }
     ha-drawer,
     ha-drawer[open],
     ha-drawer[type="dismissible"],
     ha-drawer[type="standard"],
     ha-drawer[type="modal"] {
+      --ha-sidebar-width: 0px !important;
       --mdc-drawer-width: 0px !important;
       --app-drawer-width: 0px !important;
+      --sidebar-width: 0px !important;
+      --drawer-width: 0px !important;
+      --size: 0px !important;
+    }
+    ha-drawer::part(drawer),
+    ha-drawer::part(sidebar),
+    ha-drawer::part(panel) {
+      display: none !important;
+      width: 0px !important;
+      border: none !important;
     }
     ha-sidebar {
       display: none !important;
@@ -120,8 +139,8 @@ export function buildMainStyles(state) {
 }
 
 /**
- * CSS injected into ha-drawer (and nested mwc-drawer) shadowRoot
- * to remove both the sidebar container, its divider border, and content offset.
+ * CSS injected into ha-drawer (and nested wa-drawer / mwc-drawer) shadowRoot
+ * to collapse both legacy MDC drawers and HA 2026 Web Awesome / Lit drawers.
  */
 export function buildDrawerStyles(state) {
   if (!state.hideSidebar) {
@@ -129,34 +148,51 @@ export function buildDrawerStyles(state) {
   }
   return `
     :host {
+      --ha-sidebar-width: 0px !important;
       --mdc-drawer-width: 0px !important;
       --app-drawer-width: 0px !important;
+      --sidebar-width: 0px !important;
+      --drawer-width: 0px !important;
+      --size: 0px !important;
     }
     aside,
+    wa-drawer,
     .mdc-drawer,
     .mdc-drawer--open,
     .mdc-drawer--dismissible,
-    .mdc-drawer--modal {
+    .mdc-drawer--modal,
+    .sidebar-shell,
+    .sidebar,
+    .drawer,
+    [part="panel"],
+    [part="drawer"] {
       display: none !important;
       width: 0px !important;
       min-width: 0px !important;
       max-width: 0px !important;
+      flex: 0 0 0px !important;
       border: none !important;
       border-right: none !important;
       border-inline-end: none !important;
     }
-    .mdc-drawer-scrim {
+    .mdc-drawer-scrim,
+    [part="overlay"] {
       display: none !important;
     }
     .mdc-drawer-app-content,
     .mdc-drawer--open + .mdc-drawer-app-content,
-    .mdc-drawer--dismissible.mdc-drawer--open + .mdc-drawer-app-content {
+    .mdc-drawer--dismissible.mdc-drawer--open + .mdc-drawer-app-content,
+    .app-content,
+    .content,
+    .main,
+    slot[name="appContent"] {
       margin-left: 0px !important;
       margin-inline-start: 0px !important;
       padding-left: 0px !important;
       padding-inline-start: 0px !important;
       width: 100% !important;
       max-width: 100% !important;
+      flex: 1 1 100% !important;
       left: 0px !important;
     }
   `;
@@ -268,6 +304,59 @@ function applyStyleToRoot(shadowRoot, cssText) {
   styleEl.setAttribute(STYLE_ATTR, "1");
   styleEl.textContent = cssText;
   shadowRoot.appendChild(styleEl);
+}
+
+function setSidebarVarsOnElement(el, hideSidebar) {
+  if (!el?.style) {
+    return;
+  }
+  for (const prop of SIDEBAR_WIDTH_VARS) {
+    if (hideSidebar) {
+      el.style.setProperty(prop, "0px", "important");
+    } else {
+      el.style.removeProperty(prop);
+    }
+  }
+}
+
+/**
+ * Future-proof fallback: locate any element inside ha-drawer.shadowRoot
+ * that wraps the default sidebar <slot> (and NOT slot[name="appContent"])
+ * and collapse it cleanly, restoring it when hideSidebar turns off.
+ */
+function syncDrawerSidebarSlotContainers(drawerRoot, hideSidebar) {
+  if (!drawerRoot) {
+    return;
+  }
+  if (!hideSidebar) {
+    const previouslyHidden = drawerRoot.querySelectorAll(`[${HIDDEN_ATTR}]`);
+    for (const el of previouslyHidden) {
+      el.style.removeProperty("display");
+      el.style.removeProperty("width");
+      el.style.removeProperty("min-width");
+      el.style.removeProperty("border");
+      el.removeAttribute(HIDDEN_ATTR);
+    }
+    return;
+  }
+
+  const defaultSlot = drawerRoot.querySelector("slot:not([name])");
+  if (!defaultSlot) {
+    return;
+  }
+
+  let current = defaultSlot.parentElement;
+  while (current && current !== drawerRoot) {
+    if (current.querySelector('slot[name="appContent"]')) {
+      break;
+    }
+    current.setAttribute(HIDDEN_ATTR, "1");
+    current.style.setProperty("display", "none", "important");
+    current.style.setProperty("width", "0px", "important");
+    current.style.setProperty("min-width", "0px", "important");
+    current.style.setProperty("border", "none", "important");
+    current = current.parentElement;
+  }
 }
 
 class SimpleKioskController {
@@ -402,17 +491,34 @@ class SimpleKioskController {
       dashboardPath,
     });
 
+    setSidebarVarsOnElement(this._haEl, this._state.hideSidebar);
+
     const main = this._haEl?.shadowRoot?.querySelector("home-assistant-main");
     if (main?.shadowRoot) {
+      setSidebarVarsOnElement(main, this._state.hideSidebar);
       applyStyleToRoot(main.shadowRoot, buildMainStyles(this._state));
 
       const drawer = main.shadowRoot.querySelector("ha-drawer");
-      if (drawer?.shadowRoot) {
-        const drawerCss = buildDrawerStyles(this._state);
-        applyStyleToRoot(drawer.shadowRoot, drawerCss);
-        const nestedMwcDrawer = drawer.shadowRoot.querySelector("mwc-drawer");
-        if (nestedMwcDrawer?.shadowRoot) {
-          applyStyleToRoot(nestedMwcDrawer.shadowRoot, drawerCss);
+      if (drawer) {
+        setSidebarVarsOnElement(drawer, this._state.hideSidebar);
+        if (drawer.shadowRoot) {
+          const drawerCss = buildDrawerStyles(this._state);
+          applyStyleToRoot(drawer.shadowRoot, drawerCss);
+          syncDrawerSidebarSlotContainers(
+            drawer.shadowRoot,
+            this._state.hideSidebar
+          );
+
+          const nestedDrawer = drawer.shadowRoot.querySelector(
+            "wa-drawer, mwc-drawer"
+          );
+          if (nestedDrawer?.shadowRoot) {
+            applyStyleToRoot(nestedDrawer.shadowRoot, drawerCss);
+            syncDrawerSidebarSlotContainers(
+              nestedDrawer.shadowRoot,
+              this._state.hideSidebar
+            );
+          }
         }
       }
 
@@ -456,7 +562,7 @@ class SimpleKioskController {
     if (prevHideSidebar !== this._state.hideSidebar) {
       window.setTimeout(() => {
         window.dispatchEvent(new Event("resize"));
-      }, 50);
+      }, 60);
     }
 
     this._syncBrowserFullscreen();

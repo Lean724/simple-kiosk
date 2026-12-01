@@ -3,11 +3,25 @@
     "step": {
       "user": {
         "title": "Configura Simple Kiosk",
-        "description": "Simple Kiosk rileva automaticamente tutte le tue dashboard di Home Assistant e crea un dispositivo dedicato con entità switch individuali per ciascuna dashboard (Modalità kiosk, Escludi amministratori, Nascondi barra superiore, Nascondi barra laterale, Modalità bordo a bordo, Nascondi notifiche, Schermo intero del browser e Mantieni schermo attivo)."
+        "description": "Simple Kiosk rileva automaticamente tutte le tue dashboard di Home Assistant e crea un dispositivo dedicato con entità switch individuali per ciascuna dashboard.",
+        "data": {
+          "create_panel": "Crea pannello di configurazione rapida nella barra laterale (solo amministratori)"
+        }
       }
     },
     "abort": {
       "already_configured": "Simple Kiosk è già configurato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni Simple Kiosk",
+        "description": "Attiva o disattiva il pannello di configurazione rapida di Simple Kiosk nella barra laterale di Home Assistant.",
+        "data": {
+          "create_panel": "Crea pannello di configurazione rapida nella barra laterale (solo amministratori)"
+        }
+      }
     }
   },
   "entity": {

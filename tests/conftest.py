@@ -56,7 +56,16 @@ def _install_ha_stubs() -> None:
 
     ha_frontend = _make_module("homeassistant.components.frontend")
     ha_frontend.add_extra_js_url = lambda hass, url: None
+    ha_frontend.async_remove_panel = lambda hass, url_path: None
     ha_components.frontend = ha_frontend
+
+    ha_panel_custom = _make_module("homeassistant.components.panel_custom")
+
+    async def _async_register_panel(*args, **kwargs):
+        return None
+
+    ha_panel_custom.async_register_panel = _async_register_panel
+    ha_components.panel_custom = ha_panel_custom
 
     ha_http = _make_module("homeassistant.components.http")
 
@@ -98,6 +107,10 @@ def _install_ha_stubs() -> None:
     ha_typing = _make_module("homeassistant.helpers.typing")
     ha_typing.ConfigType = dict
     ha_helpers.typing = ha_typing
+
+    ha_cv = _make_module("homeassistant.helpers.config_validation")
+    ha_cv.config_entry_only_config_schema = lambda domain: (lambda cfg: cfg)
+    ha_helpers.config_validation = ha_cv
 
     ha_device_registry = _make_module("homeassistant.helpers.device_registry")
     ha_device_registry.DeviceInfo = dict

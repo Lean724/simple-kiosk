@@ -3,11 +3,25 @@
     "step": {
       "user": {
         "title": "Set up Simple Kiosk",
-        "description": "Simple Kiosk automatically discovers all your Home Assistant dashboards and creates a dedicated device with individual switch entities for each dashboard (Kiosk mode, Exclude administrators, Hide top header, Hide left sidebar, Edge-to-edge mode, Hide notifications, Browser fullscreen, and Keep screen awake)."
+        "description": "Simple Kiosk automatically discovers all your Home Assistant dashboards and creates a dedicated device with individual switch entities for each dashboard.",
+        "data": {
+          "create_panel": "Create quick-configuration panel in the sidebar (admins only)"
+        }
       }
     },
     "abort": {
       "already_configured": "Simple Kiosk is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Simple Kiosk options",
+        "description": "Enable or disable the Simple Kiosk quick-configuration panel in the Home Assistant sidebar.",
+        "data": {
+          "create_panel": "Create quick-configuration panel in the sidebar (admins only)"
+        }
+      }
     }
   },
   "entity": {

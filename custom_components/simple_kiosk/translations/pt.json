@@ -3,11 +3,25 @@
     "step": {
       "user": {
         "title": "Configurar Simple Kiosk",
-        "description": "O Simple Kiosk descobre automaticamente todos os seus painéis do Home Assistant e cria um dispositivo dedicado com entidades switch individuais para cada painel (Modo quiosque, Excluir administradores, Ocultar barra superior, Ocultar barra lateral, Modo borda a borda, Ocultar notificações, Tela cheia do navegador e Manter a tela ativa)."
+        "description": "O Simple Kiosk descobre automaticamente todos os seus painéis do Home Assistant e cria um dispositivo dedicado com entidades switch individuais para cada painel.",
+        "data": {
+          "create_panel": "Criar painel de configuração rápida na barra lateral (somente administradores)"
+        }
       }
     },
     "abort": {
       "already_configured": "O Simple Kiosk já está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opções do Simple Kiosk",
+        "description": "Ative ou desative o painel de configuração rápida do Simple Kiosk na barra lateral do Home Assistant.",
+        "data": {
+          "create_panel": "Criar painel de configuração rápida na barra lateral (somente administradores)"
+        }
+      }
     }
   },
   "entity": {

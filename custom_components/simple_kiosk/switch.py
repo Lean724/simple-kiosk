@@ -104,7 +104,7 @@ class SimpleKioskDashboardSwitch(SwitchEntity, RestoreEntity):
         self._sync_runtime_and_notify()
 
     def _sync_runtime_and_notify(self) -> None:
-        """Persist value into runtime state and broadcast real-time update."""
+        """Persist value and entity_id into runtime state and broadcast update."""
         domain_data = self.hass.data.setdefault(DOMAIN, {})
         dashboards = domain_data.setdefault("dashboards", {})
         if self._dashboard_path not in dashboards:
@@ -112,6 +112,11 @@ class SimpleKioskDashboardSwitch(SwitchEntity, RestoreEntity):
                 self._dashboard_path, self._dashboard_title
             )
         dashboards[self._dashboard_path][self._spec.key] = bool(self._attr_is_on)
+        entity_id = getattr(self, "entity_id", None)
+        if entity_id:
+            dashboards[self._dashboard_path].setdefault("entity_ids", {})[
+                self._spec.key
+            ] = entity_id
         self.hass.bus.async_fire(
             EVENT_UPDATED,
             {

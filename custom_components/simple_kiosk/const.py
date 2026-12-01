@@ -2,16 +2,26 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
 DOMAIN = "simple_kiosk"
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 PLATFORMS: list[str] = ["switch"]
 
 EVENT_UPDATED = f"{DOMAIN}_updated"
 STATIC_URL_PATH = f"/{DOMAIN}_static"
 FRONTEND_SCRIPT_NAME = "simple-kiosk.js"
+
+PANEL_URL_PATH = "simple-kiosk"
+PANEL_WEBCOMPONENT_NAME = "simple-kiosk-panel"
+PANEL_SCRIPT_NAME = "simple-kiosk-panel.js"
+PANEL_SIDEBAR_TITLE = "Simple Kiosk"
+PANEL_SIDEBAR_ICON = "mdi:fullscreen"
+
+CONF_CREATE_PANEL = "create_panel"
+DEFAULT_CREATE_PANEL = True
 
 OPT_ENABLED = "enabled"
 OPT_EXCLUDE_ADMINS = "exclude_admins"
@@ -108,7 +118,21 @@ def default_dashboard_state(url_path: str, title: str) -> dict[str, Any]:
     state: dict[str, Any] = {
         "dashboard": url_path,
         "title": title,
+        "entity_ids": {},
     }
     for spec in DASHBOARD_SWITCH_SPECS:
         state[spec.key] = spec.default
     return state
+
+
+def resolve_create_panel(
+    data: Mapping[str, Any],
+    options: Mapping[str, Any] | None = None,
+) -> bool:
+    """Resolve whether the quick-config sidebar panel should be registered."""
+    opts = options or {}
+    if CONF_CREATE_PANEL in opts:
+        return bool(opts[CONF_CREATE_PANEL])
+    if CONF_CREATE_PANEL in data:
+        return bool(data[CONF_CREATE_PANEL])
+    return DEFAULT_CREATE_PANEL

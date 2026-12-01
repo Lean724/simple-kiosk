@@ -3,11 +3,25 @@
     "step": {
       "user": {
         "title": "Configurer Simple Kiosk",
-        "description": "Simple Kiosk détecte automatiquement tous vos tableaux de bord Home Assistant et crée un appareil dédié avec des entités switch individuelles pour chacun (Mode kiosque, Exclure les administrateurs, Masquer la barre supérieure, Masquer la barre latérale, Mode bord à bord, Masquer les notifications, Plein écran du navigateur et Garder l'écran allumé)."
+        "description": "Simple Kiosk détecte automatiquement tous vos tableaux de bord Home Assistant et crée un appareil dédié avec des entités switch individuelles pour chacun.",
+        "data": {
+          "create_panel": "Créer un panneau de configuration rapide dans la barre latérale (administrateurs uniquement)"
+        }
       }
     },
     "abort": {
       "already_configured": "Simple Kiosk est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options Simple Kiosk",
+        "description": "Activez ou désactivez le panneau de configuration rapide Simple Kiosk dans la barre latérale de Home Assistant.",
+        "data": {
+          "create_panel": "Créer un panneau de configuration rapide dans la barre latérale (administrateurs uniquement)"
+        }
+      }
     }
   },
   "entity": {

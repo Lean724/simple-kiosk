@@ -3,11 +3,25 @@
     "step": {
       "user": {
         "title": "设置 Simple Kiosk",
-        "description": "Simple Kiosk 会自动发现您的所有 Home Assistant 仪表板，并为每个仪表板创建一个独立设备和开关实体（信息亭模式、排除管理员、隐藏顶部标题栏、隐藏左侧边栏、无边距模式、隐藏通知、浏览器全屏和保持屏幕常亮）。"
+        "description": "Simple Kiosk 会自动发现您的所有 Home Assistant 仪表板，并为每个仪表板创建一个独立设备和开关实体。",
+        "data": {
+          "create_panel": "在侧边栏创建快速配置面板（仅限管理员）"
+        }
       }
     },
     "abort": {
       "already_configured": "Simple Kiosk 已配置。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Simple Kiosk 选项",
+        "description": "在 Home Assistant 侧边栏中启用或禁用 Simple Kiosk 快速配置面板。",
+        "data": {
+          "create_panel": "在侧边栏创建快速配置面板（仅限管理员）"
+        }
+      }
     }
   },
   "entity": {

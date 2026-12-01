@@ -62,6 +62,26 @@ def test_websocket_payload_serialization() -> None:
     assert payload["dashboard-eink"]["exclude_admins"] is False
     assert payload["dashboard-eink"]["hide_header"] is True
     assert payload["dashboard-eink"]["hide_sidebar"] is True
+    assert isinstance(payload["dashboard-eink"]["entity_ids"], dict)
+
+
+def test_resolve_create_panel_option() -> None:
+    """OptionsFlow create_panel toggle overrides initial ConfigEntry data cleanly."""
+    from custom_components.simple_kiosk.const import (
+        CONF_CREATE_PANEL,
+        resolve_create_panel,
+    )
+
+    assert resolve_create_panel({}, {}) is True
+    assert resolve_create_panel({CONF_CREATE_PANEL: False}, {}) is False
+    assert (
+        resolve_create_panel({CONF_CREATE_PANEL: True}, {CONF_CREATE_PANEL: False})
+        is False
+    )
+    assert (
+        resolve_create_panel({CONF_CREATE_PANEL: False}, {CONF_CREATE_PANEL: True})
+        is True
+    )
 
 
 def test_per_dashboard_switches_update_independent_state_and_fire_event() -> None:

@@ -3,11 +3,25 @@
     "step": {
       "user": {
         "title": "Skonfiguruj Simple Kiosk",
-        "description": "Simple Kiosk automatycznie wykrywa wszystkie pulpity Home Assistant i tworzy osobne urządzenie z indywidualnymi przełącznikami dla każdego pulpitu (Tryb kiosku, Wyklucz administratorów, Ukryj górny pasek, Ukryj pasek boczny, Tryb od krawędzi do krawędzi, Ukryj powiadomienia, Pełny ekran przeglądarki i Utrzymuj ekran włączony)."
+        "description": "Simple Kiosk automatycznie wykrywa wszystkie pulpity Home Assistant i tworzy osobne urządzenie z indywidualnymi przełącznikami dla każdego pulpitu.",
+        "data": {
+          "create_panel": "Utwórz panel szybkiej konfiguracji w pasku bocznym (tylko administratorzy)"
+        }
       }
     },
     "abort": {
       "already_configured": "Simple Kiosk jest już skonfigurowany."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje Simple Kiosk",
+        "description": "Włącz lub wyłącz panel szybkiej konfiguracji Simple Kiosk w pasku bocznym Home Assistant.",
+        "data": {
+          "create_panel": "Utwórz panel szybkiej konfiguracji w pasku bocznym (tylko administratorzy)"
+        }
+      }
     }
   },
   "entity": {

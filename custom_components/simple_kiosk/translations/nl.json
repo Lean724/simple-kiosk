@@ -3,11 +3,25 @@
     "step": {
       "user": {
         "title": "Simple Kiosk instellen",
-        "description": "Simple Kiosk detecteert automatisch al je Home Assistant-dashboards en maakt voor elk dashboard een apart apparaat aan met individuele switch-entiteiten (Kioskmodus, Beheerders uitsluiten, Bovenste balk verbergen, Zijbalk verbergen, Rand-tot-randmodus, Meldingen verbergen, Browser volledig scherm en Scherm wakker houden)."
+        "description": "Simple Kiosk detecteert automatisch al je Home Assistant-dashboards en maakt voor elk dashboard een apart apparaat aan met individuele switch-entiteiten.",
+        "data": {
+          "create_panel": "Snelconfiguratiepaneel in de zijbalk aanmaken (alleen beheerders)"
+        }
       }
     },
     "abort": {
       "already_configured": "Simple Kiosk is al geconfigureerd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Simple Kiosk-opties",
+        "description": "Schakel het Simple Kiosk-snelconfiguratiepaneel in de Home Assistant-zijbalk in of uit.",
+        "data": {
+          "create_panel": "Snelconfiguratiepaneel in de zijbalk aanmaken (alleen beheerders)"
+        }
+      }
     }
   },
   "entity": {

@@ -3,11 +3,25 @@
     "step": {
       "user": {
         "title": "Simple Kiosk einrichten",
-        "description": "Simple Kiosk erkennt automatisch alle deine Home-Assistant-Dashboards und erstellt für jedes Dashboard ein eigenes Gerät mit individuellen Switch-Entitäten (Kiosk-Modus, Administratoren ausschließen, Kopfzeile ausblenden, Seitenleiste ausblenden, Randloser Modus, Benachrichtigungen ausblenden, Browser-Vollbild und Bildschirm aktiv halten)."
+        "description": "Simple Kiosk erkennt automatisch alle deine Home-Assistant-Dashboards und erstellt für jedes Dashboard ein eigenes Gerät mit individuellen Switch-Entitäten.",
+        "data": {
+          "create_panel": "Schnellkonfigurations-Panel in der Seitenleiste erstellen (nur Administratoren)"
+        }
       }
     },
     "abort": {
       "already_configured": "Simple Kiosk ist bereits konfiguriert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Simple Kiosk-Optionen",
+        "description": "Aktiviere oder deaktiviere das Simple Kiosk-Schnellkonfigurations-Panel in der Home-Assistant-Seitenleiste.",
+        "data": {
+          "create_panel": "Schnellkonfigurations-Panel in der Seitenleiste erstellen (nur Administratoren)"
+        }
+      }
     }
   },
   "entity": {
