@@ -35,6 +35,7 @@ def _install_ha_stubs() -> None:
     )
 
     ha_core = _make_module("homeassistant.core")
+    ha_core.Event = object
     ha_core.HomeAssistant = object
     ha_core.callback = lambda fn: fn
 
@@ -114,6 +115,10 @@ def _install_ha_stubs() -> None:
 
     ha_device_registry = _make_module("homeassistant.helpers.device_registry")
     ha_device_registry.DeviceInfo = dict
+    ha_device_registry.async_get = lambda hass: getattr(hass, "_device_registry", None)
+    ha_device_registry.async_entries_for_config_entry = (
+        lambda reg, entry_id: list(reg.entries.values()) if reg else []
+    )
     ha_helpers.device_registry = ha_device_registry
 
     ha_entity_platform = _make_module("homeassistant.helpers.entity_platform")

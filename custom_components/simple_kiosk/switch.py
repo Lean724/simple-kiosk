@@ -22,21 +22,32 @@ from .const import (
 )
 
 
+def create_dashboard_switches(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    url_path: str,
+    title: str,
+) -> list[SimpleKioskDashboardSwitch]:
+    """Create the 8 switch entities for a single dashboard."""
+    return [
+        SimpleKioskDashboardSwitch(hass, entry, url_path, title, spec)
+        for spec in DASHBOARD_SWITCH_SPECS
+    ]
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up per-dashboard switch entities for every discovered dashboard."""
-    domain_data = hass.data.get(DOMAIN, {})
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    domain_data["add_switch_entities"] = async_add_entities
     discovered: list[tuple[str, str]] = domain_data.get("discovered_dashboards", [])
 
     entities: list[SimpleKioskDashboardSwitch] = []
     for url_path, title in discovered:
-        for spec in DASHBOARD_SWITCH_SPECS:
-            entities.append(
-                SimpleKioskDashboardSwitch(hass, entry, url_path, title, spec)
-            )
+        entities.extend(create_dashboard_switches(hass, entry, url_path, title))
 
     async_add_entities(entities)
 

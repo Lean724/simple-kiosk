@@ -127,3 +127,98 @@ def test_per_dashboard_switches_update_independent_state_and_fire_event() -> Non
         EVENT_UPDATED,
         {"dashboard": "dashboard-eink", "option": "exclude_admins", "value": False},
     )
+
+
+def test_sync_discovered_dashboards_adds_renames_and_cleans_up_deleted() -> None:
+    """Creating, renaming, and deleting dashboards syncs switches and Device Registry live."""
+    from custom_components.simple_kiosk import sync_discovered_dashboards
+    from custom_components.simple_kiosk.const import DOMAIN, EVENT_UPDATED
+
+    class _FakeDeviceRegistry:
+        def __init__(self) -> None:
+            self.entries: dict[str, types.SimpleNamespace] = {
+                "dev-old": types.SimpleNamespace(
+                    id="dev-old",
+                    identifiers={(DOMAIN, "dashboard_deleted-dash")},
+                    name="Simple Kiosk - Old",
+                ),
+                "dev-eink": types.SimpleNamespace(
+                    id="dev-eink",
+                    identifiers={(DOMAIN, "dashboard_dashboard-eink")},
+                    name="Simple Kiosk - Eink",
+                ),
+            }
+            self.removed_ids: list[str] = []
+            self.updated: list[tuple[str, str]] = []
+
+        def async_remove_device(self, device_id: str) -> None:
+            self.removed_ids.append(device_id)
+            self.entries.pop(device_id, None)
+
+        def async_get_device(self, identifiers):
+            for dev in self.entries.values():
+                if dev.identifiers == identifiers:
+                    return dev
+            return None
+
+        def async_update_device(self, device_id: str, *, name: str) -> None:
+            self.updated.append((device_id, name))
+            if device_id in self.entries:
+                self.entries[device_id].name = name
+
+    dev_reg = _FakeDeviceRegistry()
+    added_entities: list = []
+    fire_mock = MagicMock()
+
+    fake_hass = types.SimpleNamespace(
+        _device_registry=dev_reg,
+        data={
+            "frontend_panels": {
+                "dashboard-eink": types.SimpleNamespace(
+                    component_name="lovelace", sidebar_title="Eink"
+                ),
+            },
+            DOMAIN: {
+                "dashboards": {
+                    "deleted-dash": {"dashboard": "deleted-dash", "title": "Old"},
+                },
+                "discovered_dashboards": [
+                    ("dashboard-eink", "Eink"),
+                    ("deleted-dash", "Old"),
+                    ("lovelace", "Overview"),
+                ],
+                "add_switch_entities": lambda ents: added_entities.extend(ents),
+            },
+        },
+        bus=types.SimpleNamespace(async_fire=fire_mock),
+    )
+    fake_entry = types.SimpleNamespace(entry_id="hub-entry", title="Simple Kiosk")
+
+    # 1. Deleted dashboard is removed from Device Registry and runtime state
+    assert sync_discovered_dashboards(
+        fake_hass, fake_entry, add_entities_dynamically=True
+    ) is True
+    assert dev_reg.removed_ids == ["dev-old"]
+    assert "deleted-dash" not in fake_hass.data[DOMAIN]["dashboards"]
+    fire_mock.assert_called_with(EVENT_UPDATED, {"entry_id": "hub-entry"})
+
+    # 2. Unrelated panels_updated event with no Lovelace changes is a no-op
+    fire_mock.reset_mock()
+    assert sync_discovered_dashboards(
+        fake_hass, fake_entry, add_entities_dynamically=True
+    ) is False
+    fire_mock.assert_not_called()
+
+    # 3. Creating a new dashboard adds 8 switch entities dynamically & renaming updates device
+    fake_hass.data["frontend_panels"]["dashboard-kitchen"] = types.SimpleNamespace(
+        component_name="lovelace", sidebar_title="Kitchen"
+    )
+    fake_hass.data["frontend_panels"]["dashboard-eink"].sidebar_title = "Eink Display"
+
+    assert sync_discovered_dashboards(
+        fake_hass, fake_entry, add_entities_dynamically=True
+    ) is True
+    assert len(added_entities) == 8
+    assert "dashboard-kitchen" in fake_hass.data[DOMAIN]["dashboards"]
+    assert dev_reg.updated == [("dev-eink", "Simple Kiosk - Eink Display")]
+    fire_mock.assert_called_with(EVENT_UPDATED, {"entry_id": "hub-entry"})

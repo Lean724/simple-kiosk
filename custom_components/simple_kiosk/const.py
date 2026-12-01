@@ -7,10 +7,11 @@ from dataclasses import dataclass
 from typing import Any
 
 DOMAIN = "simple_kiosk"
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 PLATFORMS: list[str] = ["switch"]
 
 EVENT_UPDATED = f"{DOMAIN}_updated"
+EVENT_PANELS_UPDATED = "panels_updated"
 STATIC_URL_PATH = f"/{DOMAIN}_static"
 FRONTEND_SCRIPT_NAME = "simple-kiosk.js"
 
