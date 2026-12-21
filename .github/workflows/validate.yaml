@@ -11,7 +11,7 @@ jobs:
   hacs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: HACS Validation
         uses: hacs/action@main
         with:
@@ -20,6 +20,23 @@ jobs:
   hassfest:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Hassfest Validation
         uses: home-assistant/actions/hassfest@master
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install pytest and test dependencies
+        run: pip install pytest voluptuous
+      - name: Run backend tests
+        run: pytest -q
+      - name: Run frontend tests
+        run: node tests/test_frontend.mjs
