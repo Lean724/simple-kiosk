@@ -34,8 +34,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - name: Install pytest
-        run: pip install pytest
+      - name: Install pytest and test dependencies
+        run: pip install pytest voluptuous
       - name: Run backend tests
         run: pytest -q
       - name: Run frontend tests
