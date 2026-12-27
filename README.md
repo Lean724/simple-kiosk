@@ -1,54 +1,98 @@
 # Simple Kiosk for Home Assistant
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Lean724&repository=simple-kiosk&category=integration)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://github.com/hacs/default)
+[![Release](https://img.shields.io/github/v/release/Lean724/simple-kiosk?color=green)](https://github.com/Lean724/simple-kiosk/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A lightweight, native Home Assistant integration to turn any dashboard into a **100% fullscreen wallpanel** (desktop browsers, tablets, wall displays, and E-ink screens) with **zero URL parameters**, **per-dashboard real-time `switch` entities**, and an optional **quick-configuration sidebar panel**.
+Turn any Home Assistant dashboard into a **clean, 100% fullscreen wallpanel**—with **zero URL parameters**, **instant real-time switches per dashboard**, and an optional **sidebar control panel** to manage all your displays from one place.
+
+Ideal for wall-mounted tablets, desktop displays, and battery-powered E-ink screens.
 
 ![Simple Kiosk Quick-Configuration Panel](images/simple-kiosk-panel.jpg)
 
-## Features
+---
 
-- **Automatic live dashboard sync:** Add Simple Kiosk once and it automatically creates one **Device per dashboard** (e.g., *Overview*, *Eink*, *Tablet*). Creating, renaming, or deleting dashboards in Home Assistant automatically adds, updates, or cleans up their devices and entities in real time—no reload required.
-- **Optional Quick-Configuration Sidebar Panel:** During setup (or anytime in integration Options), enable the admin-only **Simple Kiosk** sidebar panel to view, filter, and toggle every dashboard's fullscreen settings from a single screen.
-- **Independent per-dashboard entities:** Each dashboard gets 8 persistent `switch` entities (`RestoreEntity`) that apply immediately without reloading the browser:
-  - **Kiosk mode** (master toggle — `off` by default)
-  - **Exclude administrators** (`on` by default so admin users never lose navigation while editing)
-  - **Hide top header** (`on` by default)
-  - **Hide left sidebar** (`on` by default, fully collapsing the sidebar width and divider border in both HA 2024–2025 MDC and HA 2026 Web Awesome layouts)
-  - **Edge-to-edge mode** (remove outer dashboard margins/padding — `on` by default)
-  - **Hide notifications** (hide popup toast notifications — `off` by default)
-  - **Browser fullscreen** (request browser Fullscreen API on first touch — `off` by default)
-  - **Keep screen awake** (Screen Wake Lock API — `off` by default)
-- **Automatic frontend injection:** No manual Lovelace resource configuration or URL parameters required.
-- **E-ink friendly:** Event-driven frontend script with zero polling timers and zero CSS animations.
-- **Full 10-language support:** `en`, `es`, `zh-Hans`, `de`, `it`, `fr`, `pt`, `ru`, `pl`, `nl`.
+## Why You'll Love It
+
+- **Automatic Dashboard Sync:** Install Simple Kiosk once and every dashboard (*Overview*, *Tablet*, *E-ink*, etc.) gets its own device automatically. Create, rename, or delete a dashboard and Simple Kiosk keeps everything in sync in real time.
+- **Quick-Configuration Sidebar Panel:** Enable the optional admin-only sidebar panel to search, filter, and toggle fullscreen settings across all your dashboards on a single screen.
+- **Real-Time Per-Dashboard Controls:** Every dashboard gets 8 persistent switches (remembered across restarts) that take effect immediately without reloading the browser:
+  - **Kiosk mode** — master on/off switch
+  - **Exclude administrators** — keeps navigation visible for admins while editing (`on` by default)
+  - **Hide top header** — removes the top app bar
+  - **Hide left sidebar** — completely collapses the sidebar and divider across modern Home Assistant layouts
+  - **Edge-to-edge mode** — removes outer dashboard margins for maximum screen space
+  - **Hide notifications** — suppresses popup toast notifications
+  - **Browser fullscreen** — enters native browser fullscreen on first touch or keypress
+  - **Keep screen awake** — prevents the display from sleeping while viewing the dashboard
+- **Zero Setup Friction:** No manual frontend resources or query strings to maintain.
+- **E-ink & Battery Friendly:** Completely event-driven with zero background polling and zero animations.
+
+<!-- ha-marketplace:exclude-start -->
+---
 
 ## Installation
 
-### Via HACS (Recommended)
+### Home Assistant Marketplace (Recommended)
 
-1. Open **HACS** in Home Assistant.
-2. Search for **Simple Kiosk** and click **Download**.
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Lean724&repository=simple-kiosk&category=integration)
+
+1. In Home Assistant, open **Settings → Marketplace** *(or **HACS** on older versions)*.
+2. Search for **Simple Kiosk** and click **Install** *(or **Download**)*.
 3. Restart Home Assistant.
+4. Go to **Settings → Devices & Services → Add Integration → Simple Kiosk** and choose whether to enable the admin sidebar panel.
 
-*(Alternatively, click the **Open in HACS** button at the top of this page, or add `https://github.com/Lean724/simple-kiosk` as a **Custom repository** with category **Integration**.)*
-
-### Manual Installation
+<details>
+<summary>Manual Installation</summary>
 
 1. Copy `custom_components/simple_kiosk` into your Home Assistant `config/custom_components/` directory.
 2. Restart Home Assistant.
+3. Add **Simple Kiosk** from **Settings → Devices & Services → Add Integration**.
 
-## Setup & Usage
+</details>
+<!-- ha-marketplace:exclude-end -->
 
-1. Go to **Settings → Devices & Services → Add Integration → Simple Kiosk**.
-2. Choose whether to enable the **Simple Kiosk** quick-configuration panel in the sidebar (admins only).
-3. Open the **Simple Kiosk** panel in the sidebar—or open **Settings → Devices & Services → Simple Kiosk**—to configure each dashboard independently and toggle **Kiosk mode** on or off in real time.
+---
 
-## Notes & Browser Limitations
+## Automation Ideas
 
-- **Browser Fullscreen API:** Modern browsers require at least one user gesture (tap or click) before entering native fullscreen mode. When enabled, Simple Kiosk requests fullscreen on the first touch or keypress.
-- **Screen Wake Lock API:** Requires a secure context (`HTTPS` or `localhost`). On plain HTTP or unsupported browsers it degrades silently without errors.
+Because every dashboard option is a standard Home Assistant `switch` entity, you can automate your wallpanels effortlessly:
+
+- **Guest mode lockdown:** Automatically enable kiosk mode on living-room tablets whenever guests arrive.
+- **One-tap maintenance mode:** Toggle kiosk mode off from a physical button or admin phone when you need to tweak a tablet dashboard.
+- **Nighttime screen behavior:** Turn off **Keep screen awake** at bedtime so wall displays can sleep overnight, and re-enable it in the morning.
+
+<details>
+<summary>Example Automation: Enable Kiosk Mode When Guest Mode Turns On</summary>
+
+```yaml
+alias: Tablet - Enable Kiosk in Guest Mode
+trigger:
+  - platform: state
+    entity_id: input_boolean.guest_mode
+    to: "on"
+action:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.tablet_kiosk_mode
+```
+
+</details>
+
+<details>
+<summary>Browser Notes (Fullscreen & Wake Lock)</summary>
+
+- **Browser Fullscreen:** Modern browsers require one user gesture (tap, click, or keypress) before entering native fullscreen. Simple Kiosk automatically requests it on the first interaction.
+- **Keep Screen Awake:** Requires HTTPS or `localhost`. On plain HTTP or unsupported browsers, it degrades silently without errors.
+
+</details>
+
+---
+
+## Supported Languages
+
+Full support across **10 languages**:
+English (`en`), Español (`es`), 简体中文 (`zh-Hans`), Deutsch (`de`), Italiano (`it`), Français (`fr`), Português (`pt`), Русский (`ru`), Polski (`pl`), and Nederlands (`nl`).
 
 ## License
 

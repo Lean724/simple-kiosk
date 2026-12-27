@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 DOMAIN = "simple_kiosk"
-VERSION = "2.2.0"
+VERSION = "2.2.1"
 PLATFORMS: list[str] = ["switch"]
 
 EVENT_UPDATED = f"{DOMAIN}_updated"
